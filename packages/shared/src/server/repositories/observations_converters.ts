@@ -7,13 +7,19 @@ import {
   ObservationType,
 } from "../../domain";
 import { parseMetadataCHRecordToDomain } from "../utils/metadata_conversion";
+import { decrypt } from "../../encryption";
 
 export const convertObservation = (
   record: ObservationRecordReadType,
 ): Observation => {
   const reducedCostDetails = reduceUsageOrCostDetails(record.cost_details);
   const reducedUsageDetails = reduceUsageOrCostDetails(record.usage_details);
-
+// Decrypt sensitive fields before processing
+  const decryptedInput = record.input ? decrypt(record.input) : null;
+  const decryptedOutput = record.output ? decrypt(record.output) : null;
+  const decryptedMetadata = record.metadata ? Object.fromEntries(
+    Object.entries(record.metadata).map(([key, value]) => [key, decrypt(value)])
+  ) : {};
   return {
     id: record.id,
     traceId: record.trace_id ?? null,
@@ -26,13 +32,13 @@ export const convertObservation = (
       ? parseClickhouseUTCDateTimeFormat(record.end_time)
       : null,
     name: record.name ?? null,
-    metadata: parseMetadataCHRecordToDomain(record.metadata),
+    metadata: parseMetadataCHRecordToDomain(decryptedMetadata),
     level: record.level as ObservationLevelType,
     statusMessage: record.status_message ?? null,
     version: record.version ?? null,
-    input: record.input ? (parseJsonPrioritised(record.input) ?? null) : null,
+    input: record.input ? (parseJsonPrioritised(decryptedInput) ?? null) : null,
     output: record.output
-      ? (parseJsonPrioritised(record.output) ?? null)
+      ? (parseJsonPrioritised(decryptedOutput) ?? null)
       : null,
     modelParameters: record.model_parameters
       ? (JSON.parse(record.model_parameters) ?? null)

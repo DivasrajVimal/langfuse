@@ -39,6 +39,8 @@ import {
   recordIncrement,
 } from "@langfuse/shared/src/server";
 
+import { encrypt } from "../../../../packages/shared/src/encryption/encryption";
+
 import { tokenCount } from "../../features/tokenisation/usage";
 import { ClickhouseWriter, TableName } from "../ClickhouseWriter";
 import {
@@ -217,6 +219,12 @@ export class IngestionService {
     finalScoreRecord.created_at =
       clickhouseScoreRecord?.created_at ?? createdAtTimestamp.getTime();
 
+    // Encrypt sensitive fields before storing in ClickHouse
+    finalScoreRecord.comment = finalScoreRecord.comment ? encrypt(finalScoreRecord.comment) : null;
+    finalScoreRecord.metadata = finalScoreRecord.metadata ? Object.fromEntries(
+      Object.entries(finalScoreRecord.metadata).map(([key, value]) => [key, encrypt(value)])
+    ) : {};
+
     this.clickHouseWriter.addToQueue(TableName.Scores, finalScoreRecord);
   }
 
@@ -226,6 +234,9 @@ export class IngestionService {
     createdAtTimestamp: Date;
     traceEventList: TraceEventType[];
   }) {
+    logger.info(
+      `[TRACE INGESTION] Starting trace processing - projectId: ${params.projectId}, traceId: ${params.entityId}, events: ${params.traceEventList.length}`,
+    );
     const { projectId, entityId, createdAtTimestamp, traceEventList } = params;
     if (traceEventList.length === 0) return;
 
@@ -314,6 +325,12 @@ export class IngestionService {
         }
       }
     }
+
+    finalTraceRecord.input = finalTraceRecord.input ? encrypt(finalTraceRecord.input) : null;
+    finalTraceRecord.output = finalTraceRecord.output ? encrypt(finalTraceRecord.output) : null;
+    finalTraceRecord.metadata = finalTraceRecord.metadata ? Object.fromEntries(
+      Object.entries(finalTraceRecord.metadata).map(([key, value]) => [key, encrypt(value)])
+    ) : {};
 
     this.clickHouseWriter.addToQueue(TableName.Traces, finalTraceRecord);
 
@@ -438,6 +455,13 @@ export class IngestionService {
       this.clickHouseWriter.addToQueue(TableName.Traces, wrapperTraceRecord);
       finalObservationRecord.trace_id = finalObservationRecord.id;
     }
+
+    // Encrypt sensitive fields before storing in ClickHouse
+    finalObservationRecord.input = finalObservationRecord.input ? encrypt(finalObservationRecord.input) : null;
+    finalObservationRecord.output = finalObservationRecord.output ? encrypt(finalObservationRecord.output) : null;
+    finalObservationRecord.metadata = finalObservationRecord.metadata ? Object.fromEntries(
+      Object.entries(finalObservationRecord.metadata).map(([key, value]) => [key, encrypt(value)])
+    ) : {};
 
     this.clickHouseWriter.addToQueue(
       TableName.Observations,

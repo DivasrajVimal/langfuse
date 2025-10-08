@@ -4,7 +4,7 @@ import { convertDateToClickhouseDateTime } from "../clickhouse/client";
 import { parseJsonPrioritised } from "../../utils/json";
 import { TraceDomain } from "../../domain";
 import { parseMetadataCHRecordToDomain } from "../utils/metadata_conversion";
-
+import { decrypt } from "../../encryption";
 export const convertTraceDomainToClickhouse = (
   trace: TraceDomain,
 ): TraceRecordReadType => {
@@ -13,7 +13,7 @@ export const convertTraceDomainToClickhouse = (
     timestamp: convertDateToClickhouseDateTime(trace.timestamp),
     name: trace.name,
     user_id: trace.userId,
-    metadata: trace.metadata as Record<string, string>,
+    metadata: trace.metadata as Record<string, string> ?? {},
     environment: trace.environment,
     release: trace.release,
     version: trace.version,
@@ -34,6 +34,13 @@ export const convertTraceDomainToClickhouse = (
 export const convertClickhouseToDomain = (
   record: TraceRecordReadType,
 ): TraceDomain => {
+  // Decrypt sensitive fields before processing
+  const decryptedInput = record.input ? decrypt(record.input) : null;
+  const decryptedOutput = record.output ? decrypt(record.output) : null;
+  const decryptedMetadata = record.metadata ? Object.fromEntries(
+    Object.entries(record.metadata).map(([key, value]) => [key, decrypt(value)])
+  ) : {};
+  
   return {
     id: record.id,
     projectId: record.project_id,
@@ -47,11 +54,11 @@ export const convertClickhouseToDomain = (
     userId: record.user_id ?? null,
     sessionId: record.session_id ?? null,
     public: record.public,
-    input: record.input ? (parseJsonPrioritised(record.input) ?? null) : null,
+    input: record.input ? (parseJsonPrioritised(decryptedInput) ?? null) : null,
     output: record.output
-      ? (parseJsonPrioritised(record.output) ?? null)
+      ? (parseJsonPrioritised(decryptedOutput) ?? null)
       : null,
-    metadata: parseMetadataCHRecordToDomain(record.metadata),
+    metadata: parseMetadataCHRecordToDomain(decryptedMetadata),
     createdAt: parseClickhouseUTCDateTimeFormat(record.created_at),
     updatedAt: parseClickhouseUTCDateTimeFormat(record.updated_at),
   };
