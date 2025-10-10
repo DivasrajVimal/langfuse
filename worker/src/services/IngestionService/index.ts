@@ -39,7 +39,7 @@ import {
   recordIncrement,
 } from "@langfuse/shared/src/server";
 
-import { encrypt } from "../../../../packages/shared/src/encryption/encryption";
+import { encrypt } from "../../../../packages/shared/src/encryption";
 
 import { tokenCount } from "../../features/tokenisation/usage";
 import { ClickhouseWriter, TableName } from "../ClickhouseWriter";
@@ -1018,6 +1018,8 @@ export class IngestionService {
       case eventTypes.GENERATION_CREATE:
       case eventTypes.GENERATION_UPDATE:
         return "GENERATION" as const;
+      default:
+        return "EVENT" as const;
     }
   }
 

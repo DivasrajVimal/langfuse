@@ -54,10 +54,8 @@ export const convertClickhouseToDomain = (
     userId: record.user_id ?? null,
     sessionId: record.session_id ?? null,
     public: record.public,
-    input: record.input ? (parseJsonPrioritised(decryptedInput) ?? null) : null,
-    output: record.output
-      ? (parseJsonPrioritised(decryptedOutput) ?? null)
-      : null,
+    input: decryptedInput ? (parseJsonPrioritised(decryptedInput) ?? null) : null,
+    output: decryptedOutput ? (parseJsonPrioritised(decryptedOutput) ?? null) : null,
     metadata: parseMetadataCHRecordToDomain(decryptedMetadata),
     createdAt: parseClickhouseUTCDateTimeFormat(record.created_at),
     updatedAt: parseClickhouseUTCDateTimeFormat(record.updated_at),

@@ -36,10 +36,8 @@ export const convertObservation = (
     level: record.level as ObservationLevelType,
     statusMessage: record.status_message ?? null,
     version: record.version ?? null,
-    input: record.input ? (parseJsonPrioritised(decryptedInput) ?? null) : null,
-    output: record.output
-      ? (parseJsonPrioritised(decryptedOutput) ?? null)
-      : null,
+    input: decryptedInput ? (parseJsonPrioritised(decryptedInput) ?? null) : null,
+    output: decryptedOutput ? (parseJsonPrioritised(decryptedOutput) ?? null) : null,
     modelParameters: record.model_parameters
       ? (JSON.parse(record.model_parameters) ?? null)
       : null,
