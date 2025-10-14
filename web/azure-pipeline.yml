@@ -1,0 +1,40 @@
+trigger:
+- main
+
+pool:
+  name: omni-nonprod-agent-pool-01
+
+resources:
+  repositories:
+    - repository: omni-kustomize-registry
+      type: git
+      name: Omni_Manifest_Registry/omni-kustomize-registry
+      ref: main
+      endpoint: Omni_Manifest_Registry_Repos
+
+name: $(Date:yyyyMMdd)$(Rev:.r) #Do Not Change
+
+stages:
+- stage: Code_Build
+  dependsOn: []
+  jobs:
+    - job:
+      steps:
+        - checkout: self
+          submodules: true
+
+        - task: Docker@2
+          displayName: 'NonProd GCR Build and Push'
+          inputs:
+            containerRegistry: 'OmniAINonProdGCR'
+            repository: 'sr-pr-omni-nonprod/omni-nonprod-images/aicore-actions-services'
+            command: 'buildAndPush'
+            Dockerfile: '**/Dockerfile'
+
+        - task: Docker@2
+          displayName: 'Prod GCR Build and Push'
+          inputs:
+            containerRegistry: 'OmniAIProdGCR'
+            repository: 'sr-pr-omni-prod/omni-prod-images/aicore-actions-services'
+            command: 'buildAndPush'
+            Dockerfile: '**/Dockerfile'
