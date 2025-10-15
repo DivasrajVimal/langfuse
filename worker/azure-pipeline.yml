@@ -37,6 +37,8 @@ stages:
             repository: 'sr-pr-omni-nonprod/omni-nonprod-images/aicore-langfuse'
             command: 'buildAndPush'
             Dockerfile: 'worker/Dockerfile'
+            buildContext: '.'
+            arguments: '--build-arg NEXT_PUBLIC_BUILD_ID=$(IMAGE_TAG) --build-arg NEXT_PUBLIC_POSTHOG_KEY=$(NEXT_PUBLIC_POSTHOG_KEY) --build-arg NEXT_PUBLIC_POSTHOG_HOST=$(NEXT_PUBLIC_POSTHOG_HOST) --build-arg NEXT_PUBLIC_LANGFUSE_CLOUD_REGION=$(NEXT_PUBLIC_LANGFUSE_CLOUD_REGION) --build-arg NEXT_PUBLIC_DEMO_ORG_ID=$(NEXT_PUBLIC_DEMO_ORG_ID) --build-arg NEXT_PUBLIC_DEMO_PROJECT_ID=$(NEXT_PUBLIC_DEMO_PROJECT_ID)'
             tags: |
               $(IMAGE_TAG)
               latest
@@ -48,6 +50,8 @@ stages:
             repository: 'sr-pr-omni-prod/omni-prod-images/aicore-langfuse'
             command: 'buildAndPush'
             Dockerfile: 'worker/Dockerfile'
+            buildContext: '.'
+            arguments: '--build-arg NEXT_PUBLIC_BUILD_ID=$(IMAGE_TAG) --build-arg NEXT_PUBLIC_POSTHOG_KEY=$(NEXT_PUBLIC_POSTHOG_KEY) --build-arg NEXT_PUBLIC_POSTHOG_HOST=$(NEXT_PUBLIC_POSTHOG_HOST) --build-arg NEXT_PUBLIC_LANGFUSE_CLOUD_REGION=$(NEXT_PUBLIC_LANGFUSE_CLOUD_REGION) --build-arg NEXT_PUBLIC_DEMO_ORG_ID=$(NEXT_PUBLIC_DEMO_ORG_ID) --build-arg NEXT_PUBLIC_DEMO_PROJECT_ID=$(NEXT_PUBLIC_DEMO_PROJECT_ID)'
             tags: |
               $(IMAGE_TAG)
               latest
