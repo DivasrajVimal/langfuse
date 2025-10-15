@@ -18,7 +18,7 @@ FROM --platform=${TARGETPLATFORM:-linux/amd64} base AS pruner
 WORKDIR /app
 
 COPY . .
-#RUN turbo prune --scope=worker --docker
+RUN turbo prune --scope=worker --docker
 
 
 FROM --platform=${TARGETPLATFORM:-linux/amd64} base AS builder
