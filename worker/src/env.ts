@@ -246,6 +246,11 @@ const EnvSchema = z.object({
     .number()
     .positive()
     .default(120_000), // 2 minutes
+  
+  // Encryption Configuration
+  LANGFUSE_ENCRYPT_TRACES: z.enum(["true", "false"]).default("false"),
+  LANGFUSE_ENCRYPT_OBSERVATIONS: z.enum(["true", "false"]).default("false"),
+  LANGFUSE_ENCRYPT_SCORES: z.enum(["true", "false"]).default("false"),
 });
 
 export const env: z.infer<typeof EnvSchema> =

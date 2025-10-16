@@ -8,6 +8,7 @@ import {
 } from "../../domain";
 import { parseMetadataCHRecordToDomain } from "../utils/metadata_conversion";
 import { decrypt } from "../../encryption";
+import { env } from "../../env";
 
 export const convertObservation = (
   record: ObservationRecordReadType,
@@ -15,10 +16,10 @@ export const convertObservation = (
   const reducedCostDetails = reduceUsageOrCostDetails(record.cost_details);
   const reducedUsageDetails = reduceUsageOrCostDetails(record.usage_details);
   // Decrypt sensitive fields before processing (if encryption is enabled)
-  const decryptedInput = record.input ? (process.env.LANGFUSE_ENCRYPT_OBSERVATIONS === "true" ? decrypt(record.input) : record.input) : null;
-  const decryptedOutput = record.output ? (process.env.LANGFUSE_ENCRYPT_OBSERVATIONS === "true" ? decrypt(record.output) : record.output) : null;
+  const decryptedInput = record.input ? (env.LANGFUSE_ENCRYPT_OBSERVATIONS === "true" ? decrypt(record.input) : record.input) : null;
+  const decryptedOutput = record.output ? (env.LANGFUSE_ENCRYPT_OBSERVATIONS === "true" ? decrypt(record.output) : record.output) : null;
   const decryptedMetadata = record.metadata ? Object.fromEntries(
-    Object.entries(record.metadata).map(([key, value]) => [key, process.env.LANGFUSE_ENCRYPT_OBSERVATIONS === "true" ? decrypt(value) : value])
+    Object.entries(record.metadata).map(([key, value]) => [key, env.LANGFUSE_ENCRYPT_OBSERVATIONS === "true" ? decrypt(value) : value])
   ) : {};
   return {
     id: record.id,

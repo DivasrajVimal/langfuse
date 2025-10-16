@@ -5,6 +5,7 @@ import { parseJsonPrioritised } from "../../utils/json";
 import { TraceDomain } from "../../domain";
 import { parseMetadataCHRecordToDomain } from "../utils/metadata_conversion";
 import { decrypt } from "../../encryption";
+import { env } from "../../env";
 export const convertTraceDomainToClickhouse = (
   trace: TraceDomain,
 ): TraceRecordReadType => {
@@ -35,10 +36,10 @@ export const convertClickhouseToDomain = (
   record: TraceRecordReadType,
 ): TraceDomain => {
   // Decrypt sensitive fields before processing (if encryption is enabled)
-  const decryptedInput = record.input ? (process.env.LANGFUSE_ENCRYPT_TRACES === "true" ? decrypt(record.input) : record.input) : null;
-  const decryptedOutput = record.output ? (process.env.LANGFUSE_ENCRYPT_TRACES === "true" ? decrypt(record.output) : record.output) : null;
+  const decryptedInput = record.input ? (env.LANGFUSE_ENCRYPT_TRACES === "true" ? decrypt(record.input) : record.input) : null;
+  const decryptedOutput = record.output ? (env.LANGFUSE_ENCRYPT_TRACES === "true" ? decrypt(record.output) : record.output) : null;
   const decryptedMetadata = record.metadata ? Object.fromEntries(
-    Object.entries(record.metadata).map(([key, value]) => [key, process.env.LANGFUSE_ENCRYPT_TRACES === "true" ? decrypt(value) : value])
+    Object.entries(record.metadata).map(([key, value]) => [key, env.LANGFUSE_ENCRYPT_TRACES === "true" ? decrypt(value) : value])
   ) : {};
   
   return {

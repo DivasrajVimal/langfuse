@@ -220,7 +220,7 @@ export class IngestionService {
       clickhouseScoreRecord?.created_at ?? createdAtTimestamp.getTime();
 
     // Encrypt sensitive fields before storing in ClickHouse (if encryption is enabled)
-    if (process.env.LANGFUSE_ENCRYPT_SCORES === "true") {
+    if ((env as any).LANGFUSE_ENCRYPT_SCORES === "true") {
       finalScoreRecord.comment = finalScoreRecord.comment ? encrypt(finalScoreRecord.comment) : null;
       finalScoreRecord.metadata = finalScoreRecord.metadata ? Object.fromEntries(
         Object.entries(finalScoreRecord.metadata).map(([key, value]) => [key, encrypt(value)])
@@ -329,7 +329,7 @@ export class IngestionService {
     }
 
     // Encrypt sensitive fields before storing in ClickHouse (if encryption is enabled)
-    if (process.env.LANGFUSE_ENCRYPT_TRACES === "true") {
+    if ((env as any).LANGFUSE_ENCRYPT_TRACES === "true") {
       finalTraceRecord.input = finalTraceRecord.input ? encrypt(finalTraceRecord.input) : null;
       finalTraceRecord.output = finalTraceRecord.output ? encrypt(finalTraceRecord.output) : null;
       finalTraceRecord.metadata = finalTraceRecord.metadata ? Object.fromEntries(
@@ -462,7 +462,7 @@ export class IngestionService {
     }
 
     // Encrypt sensitive fields before storing in ClickHouse (if encryption is enabled)
-    if (process.env.LANGFUSE_ENCRYPT_OBSERVATIONS === "true") {
+    if ((env as any).LANGFUSE_ENCRYPT_OBSERVATIONS === "true") {
       finalObservationRecord.input = finalObservationRecord.input ? encrypt(finalObservationRecord.input) : null;
       finalObservationRecord.output = finalObservationRecord.output ? encrypt(finalObservationRecord.output) : null;
       finalObservationRecord.metadata = finalObservationRecord.metadata ? Object.fromEntries(
