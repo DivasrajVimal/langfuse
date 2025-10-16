@@ -15,10 +15,10 @@ export type ScoreAggregation = {
 };
 
 export const convertToScore = (row: ScoreRecordReadType): ScoreDomain => {
-  // Decrypt sensitive fields before processing
-  const decryptedComment = row.comment ? decrypt(row.comment) : null;
+  // Decrypt sensitive fields before processing (if encryption is enabled)
+  const decryptedComment = row.comment ? (process.env.LANGFUSE_ENCRYPT_SCORES === "true" ? decrypt(row.comment) : row.comment) : null;
   const decryptedMetadata = row.metadata ? Object.fromEntries(
-    Object.entries(row.metadata).map(([key, value]) => [key, decrypt(value)])
+    Object.entries(row.metadata).map(([key, value]) => [key, process.env.LANGFUSE_ENCRYPT_SCORES === "true" ? decrypt(value) : value])
   ) : {};
   
   return {

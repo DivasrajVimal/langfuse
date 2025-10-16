@@ -34,11 +34,11 @@ export const convertTraceDomainToClickhouse = (
 export const convertClickhouseToDomain = (
   record: TraceRecordReadType,
 ): TraceDomain => {
-  // Decrypt sensitive fields before processing
-  const decryptedInput = record.input ? decrypt(record.input) : null;
-  const decryptedOutput = record.output ? decrypt(record.output) : null;
+  // Decrypt sensitive fields before processing (if encryption is enabled)
+  const decryptedInput = record.input ? (process.env.LANGFUSE_ENCRYPT_TRACES === "true" ? decrypt(record.input) : record.input) : null;
+  const decryptedOutput = record.output ? (process.env.LANGFUSE_ENCRYPT_TRACES === "true" ? decrypt(record.output) : record.output) : null;
   const decryptedMetadata = record.metadata ? Object.fromEntries(
-    Object.entries(record.metadata).map(([key, value]) => [key, decrypt(value)])
+    Object.entries(record.metadata).map(([key, value]) => [key, process.env.LANGFUSE_ENCRYPT_TRACES === "true" ? decrypt(value) : value])
   ) : {};
   
   return {

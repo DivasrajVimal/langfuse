@@ -219,11 +219,13 @@ export class IngestionService {
     finalScoreRecord.created_at =
       clickhouseScoreRecord?.created_at ?? createdAtTimestamp.getTime();
 
-    // Encrypt sensitive fields before storing in ClickHouse
-    finalScoreRecord.comment = finalScoreRecord.comment ? encrypt(finalScoreRecord.comment) : null;
-    finalScoreRecord.metadata = finalScoreRecord.metadata ? Object.fromEntries(
-      Object.entries(finalScoreRecord.metadata).map(([key, value]) => [key, encrypt(value)])
-    ) : {};
+    // Encrypt sensitive fields before storing in ClickHouse (if encryption is enabled)
+    if (process.env.LANGFUSE_ENCRYPT_SCORES === "true") {
+      finalScoreRecord.comment = finalScoreRecord.comment ? encrypt(finalScoreRecord.comment) : null;
+      finalScoreRecord.metadata = finalScoreRecord.metadata ? Object.fromEntries(
+        Object.entries(finalScoreRecord.metadata).map(([key, value]) => [key, encrypt(value)])
+      ) : {};
+    }
 
     this.clickHouseWriter.addToQueue(TableName.Scores, finalScoreRecord);
   }
@@ -326,11 +328,14 @@ export class IngestionService {
       }
     }
 
-    finalTraceRecord.input = finalTraceRecord.input ? encrypt(finalTraceRecord.input) : null;
-    finalTraceRecord.output = finalTraceRecord.output ? encrypt(finalTraceRecord.output) : null;
-    finalTraceRecord.metadata = finalTraceRecord.metadata ? Object.fromEntries(
-      Object.entries(finalTraceRecord.metadata).map(([key, value]) => [key, encrypt(value)])
-    ) : {};
+    // Encrypt sensitive fields before storing in ClickHouse (if encryption is enabled)
+    if (process.env.LANGFUSE_ENCRYPT_TRACES === "true") {
+      finalTraceRecord.input = finalTraceRecord.input ? encrypt(finalTraceRecord.input) : null;
+      finalTraceRecord.output = finalTraceRecord.output ? encrypt(finalTraceRecord.output) : null;
+      finalTraceRecord.metadata = finalTraceRecord.metadata ? Object.fromEntries(
+        Object.entries(finalTraceRecord.metadata).map(([key, value]) => [key, encrypt(value)])
+      ) : {};
+    }
 
     this.clickHouseWriter.addToQueue(TableName.Traces, finalTraceRecord);
 
@@ -456,12 +461,14 @@ export class IngestionService {
       finalObservationRecord.trace_id = finalObservationRecord.id;
     }
 
-    // Encrypt sensitive fields before storing in ClickHouse
-    finalObservationRecord.input = finalObservationRecord.input ? encrypt(finalObservationRecord.input) : null;
-    finalObservationRecord.output = finalObservationRecord.output ? encrypt(finalObservationRecord.output) : null;
-    finalObservationRecord.metadata = finalObservationRecord.metadata ? Object.fromEntries(
-      Object.entries(finalObservationRecord.metadata).map(([key, value]) => [key, encrypt(value)])
-    ) : {};
+    // Encrypt sensitive fields before storing in ClickHouse (if encryption is enabled)
+    if (process.env.LANGFUSE_ENCRYPT_OBSERVATIONS === "true") {
+      finalObservationRecord.input = finalObservationRecord.input ? encrypt(finalObservationRecord.input) : null;
+      finalObservationRecord.output = finalObservationRecord.output ? encrypt(finalObservationRecord.output) : null;
+      finalObservationRecord.metadata = finalObservationRecord.metadata ? Object.fromEntries(
+        Object.entries(finalObservationRecord.metadata).map(([key, value]) => [key, encrypt(value)])
+      ) : {};
+    }
 
     this.clickHouseWriter.addToQueue(
       TableName.Observations,
